@@ -45,7 +45,8 @@ Where a project's own CLAUDE.md says something different, the project wins.
 
 - Every project is a git repository from the first file.
 - Commit finished work without asking: one logical change per commit, with the project's tests passing.
-- Never push, tag or publish; I do that. Only exception: a cloud session may push its own working branch.
+- Pushing finished, tested commits is fine. Never force-push, and never delete a remote branch or tag.
+- Don't create or push tags; I do that, because a tag can start a release build.
 - Subject line: plain words saying what changes, no `feat:` / `fix:` prefix, no final period, about 72 characters at
   most. Add a body only for the why.
 - Small changes go on the current branch, features and bigger changes on a new one. Don't create worktrees.
