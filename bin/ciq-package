@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Builds a Garmin store package (.iq) from a release tag, signed with your real developer key.
+#
+#   ciq-package <owner/repo> <tag> <developer_key.der>
+#   ciq-package zivke/SimpTemp v1.4.1 ~/keys/garmin/developer_key.der     -> ./SimpTemp-v1.4.1.iq
+#
+# Run it on the laptop, never in a dev container. It builds a fresh clone of the tag in a throwaway container that has
+# the key read-only and no network, and that runs only monkeyc, nothing from the repository's Makefile.
+# Needs Docker, and the SDK and all of the app's devices downloaded once (`make all-devices` in its dev container).
+set -euo pipefail
+
+[ $# -eq 3 ] || { sed -n '2,10s/^# \{0,1\}//p' "$0" >&2; exit 1; }
+repo="$1" tag="$2" key="$(realpath "$3")"
+image="${CIQ_IMAGE:-ghcr.io/zivke/ciq-dev:1}"
+app="${repo##*/}"
+out="$PWD/$app-$tag.iq"
+
+if [ -f /.dockerenv ]; then echo "Run this on the laptop: the key must not enter a dev container." >&2; exit 1; fi
+[ -f "$key" ] || { echo "No key at $key" >&2; exit 1; }
+[ ! -e "$out" ] || { echo "$out already exists" >&2; exit 1; }
+docker volume inspect ciq-sdk >/dev/null 2>&1 || { echo "No ciq-sdk volume: open the project's dev container once" >&2; exit 1; }
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+git -c advice.detachedHead=false clone -q --depth 1 --branch "$tag" "${CIQ_GIT:-https://github.com}/$repo" "$tmp/src"
+echo ">> $app $tag, commit $(git -C "$tmp/src" rev-parse --short HEAD)"
+mkdir "$tmp/out"
+
+docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/home/vscode \
+  -v "$tmp/src:/src:ro" -v "$tmp/out:/out" -v "$key:/key.der:ro" -v ciq-sdk:/home/vscode/.Garmin:ro \
+  -w /src "$image" bash -c '
+    sdk="$(cat ~/.Garmin/ConnectIQ/current-sdk.cfg)"
+    exec "${sdk%/}/bin/monkeyc" -e -r -w -f monkey.jungle -o /out/app.iq -y /key.der'
+
+mv "$tmp/out/app.iq" "$out"
+sha256sum "$out"

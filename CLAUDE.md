@@ -33,12 +33,13 @@ Where a project's own CLAUDE.md says something different, the project wins.
   so and add it to `.devcontainer/`; a fix made by hand is lost on rebuild.
 - Use the `Makefile` targets (`make help`) instead of the raw commands behind them. A command we keep needing becomes a
   target.
-- Pin what the build downloads: versions and checksums, and CI actions by commit SHA. Never edit a checksum by hand or
-  turn verification off to get a build through.
+- Pin what the build downloads: versions and checksums, and CI actions by commit SHA (my own `zivke/.github` workflows
+  stay on `@main`). Never edit a checksum by hand or turn verification off to get a build through.
 
 ## Secrets
 
 - Never read, print, copy, generate or commit signing keys, `.env` files or tokens.
+- Release keys never enter a dev container: it builds unsigned or with a throwaway key, and I sign on the host.
 - Tests and examples use obviously fake data.
 
 ## Git
@@ -63,7 +64,7 @@ Where a project's own CLAUDE.md says something different, the project wins.
 
 ## New projects
 
-- Start with `.devcontainer/`, a `Makefile` with a `help` target, `.editorconfig`, `.gitignore`, `README.md`,
-  `changelog.md` and `LICENSE`. Ask me which license.
+- Start from the `zivke/project-template` repository; Garmin apps use the `ghcr.io/zivke/ciq-dev` container instead of
+  the template's. Ask me which license.
 - Keep the project's CLAUDE.md short: what it is, the commands, the traps, and the decisions the code doesn't show. No
   file-by-file descriptions, and nothing that's already in this file.

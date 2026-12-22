@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Makes GitHub refuse force pushes to, and deletion of, the default branch of all your public repositories.
+# Forks and archived repositories are left alone. Safe to run again: it updates the rule it made.
+#
+#   protect-branches --dry-run    list what would change
+#   protect-branches              do it
+#
+# Needs the GitHub CLI, signed in as the owner (gh auth login). Private repositories need a paid GitHub plan for this.
+set -euo pipefail
+
+dry=''
+case "${1:-}" in
+  '') ;;
+  --dry-run) dry=1 ;;
+  *) echo "usage: protect-branches [--dry-run]" >&2; exit 1 ;;
+esac
+
+name='protect default branch'
+rule="$(jq -n --arg name "$name" '{
+  name: $name, target: "branch", enforcement: "active",
+  conditions: {ref_name: {include: ["~DEFAULT_BRANCH"], exclude: []}},
+  rules: [{type: "deletion"}, {type: "non_fast_forward"}]
+}')"
+
+owner="$(gh api user --jq .login)"
+repos="$(gh repo list "$owner" --visibility public --source --no-archived --limit 1000 --json name --jq '.[].name')"
+
+failed=0
+for repo in $repos; do
+  id="$(gh api "repos/$owner/$repo/rulesets?includes_parents=false" --jq ".[] | select(.name == \"$name\") | .id")"
+  if [ -n "$id" ]; then method=PUT path="rulesets/$id" what=update; else method=POST path=rulesets what=create; fi
+  if [ -n "$dry" ]; then echo "would $what: $owner/$repo"; continue; fi
+  if gh api --method "$method" "repos/$owner/$repo/$path" --input - <<<"$rule" >/dev/null; then
+    echo "protected: $owner/$repo"
+  else
+    echo "FAILED: $owner/$repo" >&2; failed=1
+  fi
+done
+exit "$failed"

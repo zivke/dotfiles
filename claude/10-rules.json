@@ -62,6 +62,7 @@
       "Read(//**/*.keystore)",
       "Read(~/.android-keys/**)",
       "Read(~/.ciq/**)",
+      "Read(~/keys/**)",
       "Read(~/.ssh/**)"
     ],
     "ask": [
