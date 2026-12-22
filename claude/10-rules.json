@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git -C * push)",
+      "Bash(git -C * push *)",
+      "Bash(git -c * push)",
+      "Bash(git -c * push *)",
+      "Bash(git branch -d *)",
+      "Bash(git branch -D *)",
+      "Bash(git branch --delete *)",
+      "Bash(git branch * -d *)",
+      "Bash(git branch * -D *)",
+      "Bash(git branch * --delete *)",
+      "Bash(git -C * branch -d *)",
+      "Bash(git -C * branch -D *)",
+      "Bash(git tag -d *)",
+      "Bash(git tag --delete *)",
+      "Bash(git update-ref -d *)",
+      "Bash(git reflog expire *)",
+      "Bash(git reflog delete *)",
+      "Bash(git filter-branch *)",
+      "Bash(git filter-repo *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh release delete *)",
+      "Bash(sudo rm *)",
+      "Read(//**/.env)",
+      "Read(//**/*.p12)",
+      "Read(//**/*.jks)",
+      "Read(//**/*.keystore)",
+      "Read(~/.android-keys/**)",
+      "Read(~/.ciq/**)",
+      "Read(~/.ssh/**)"
+    ],
+    "ask": [
+      "Bash(git reset --hard *)",
+      "Bash(git reset * --hard)",
+      "Bash(git reset * --hard *)",
+      "Bash(git clean *)",
+      "Bash(git restore *)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout * -- *)",
+      "Bash(git checkout .)",
+      "Bash(git checkout -f *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear)",
+      "Bash(git rebase *)",
+      "Bash(docker volume rm *)",
+      "Bash(docker volume prune *)",
+      "Bash(docker system prune *)"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/dotfiles/claude/statusline.sh"
+  }
+}
