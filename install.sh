@@ -4,11 +4,11 @@
 #   claude/skills/            linked into the user-level skills
 #   claude/10-rules.json      what Claude must never do, or must ask about
 #   claude/20-container.json  no permission prompts; dev containers only
-# Run it again after each `git pull`. Safe to run more than once.
+# Works from any folder. Run it again after each `git pull`, or after moving the folder. Safe to run more than once.
 # --instructions-only: just CLAUDE.md and the skills, for a cloud environment's setup script.
 set -euo pipefail
 
-repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 policy=/etc/claude-code/managed-settings.d
 as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
@@ -16,7 +16,10 @@ as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
 # --- instructions ------------------------------------------------------------
 import="@$repo/CLAUDE.md"
 mkdir -p "$config"
-grep -qxF "$import" "$config/CLAUDE.md" 2>/dev/null || printf '\n%s\n' "$import" >> "$config/CLAUDE.md"
+touch "$config/CLAUDE.md"
+# An import left over from another location would load the rules twice.
+sed -i --follow-symlinks -e '\#^@.*/dotfiles/CLAUDE\.md$#d' -e '$a\' "$config/CLAUDE.md"
+printf '%s\n' "$import" >> "$config/CLAUDE.md"
 echo ">> CLAUDE.md: imported in $config/CLAUDE.md"
 
 mkdir -p "$config/skills"
@@ -38,7 +41,12 @@ done
 if command -v jq >/dev/null; then jq -e . "$repo"/claude/*.json >/dev/null; fi
 
 as_root mkdir -p "$policy"
-as_root install -m 644 "$repo/claude/10-rules.json" "$policy/"
+# The status line needs this folder's real path.
+rules="$(<"$repo/claude/10-rules.json")"
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+printf '%s\n' "${rules//@DOTFILES@/"$repo"}" > "$tmp"
+as_root install -m 644 "$tmp" "$policy/10-rules.json"
 if [ -f /.dockerenv ] || [ "${REMOTE_CONTAINERS:-}" = true ]; then
   as_root install -m 644 "$repo/claude/20-container.json" "$policy/"
   echo ">> Settings: rules + no prompts (dev container)"

@@ -1,7 +1,7 @@
 # dotfiles
 
-One place for how Claude Code behaves in all my projects. Clone it to `~/dotfiles` (the status line expects that path)
-and run `./install.sh`; run it again after each `git pull`.
+One place for how Claude Code behaves in all my projects. On the laptop it's in `~/Projects/dotfiles`, but any
+folder without spaces in its path works. Run `./install.sh`, and again after each `git pull` or after moving the folder.
 
 | Path | What it is |
 |---|---|
@@ -31,7 +31,8 @@ In the laptop's user settings (`Preferences: Open User Settings (JSON)`):
 ]
 ```
 
-Every new or rebuilt dev container then gets these files and extensions. In one that's already running, use
+Every new or rebuilt dev container then gets these files and extensions: `targetPath` is where its own copy goes, inside
+the container. In one that's already running, use
 `git -C ~/dotfiles pull && ~/dotfiles/install.sh`.
 
 ## Signing keys
