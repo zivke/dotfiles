@@ -13,7 +13,7 @@ copied into every repository.
 | Dev container of the Garmin projects | [zivke/devcontainers](https://github.com/zivke/devcontainers), published as `ghcr.io/zivke/ciq-dev:1` |
 | Starting point for new projects | [zivke/project-template](https://github.com/zivke/project-template) |
 | Shared CI workflow (and the donation links) | [zivke/.github](https://github.com/zivke/.github), file `.github/workflows/make.yml` |
-| Signing keys | `~/keys/garmin` and `~/keys/android`, only on the laptop, plus a backup elsewhere |
+| Signing keys | `~/.keys/garmin` and `~/.keys/android`, only on the laptop, plus a backup elsewhere |
 | What is specific to one project | that project's own `CLAUDE.md` |
 
 ### Inside dotfiles
@@ -59,7 +59,7 @@ copied into every repository.
 |---|---|
 | **Runs without asking** (in containers) | everything not listed below, including commits and normal pushes |
 | **Must ask first** | `git reset --hard`, `git clean`, `git restore`, `git checkout -- file`, `git stash drop`, `git rebase`, deleting Docker volumes |
-| **Blocked** | force pushes in any spelling, deleting branches or tags (local or remote), rewriting history, `gh repo delete`, `gh release delete`, `sudo rm`, reading `.env`, keystores, `~/keys` and `~/.ssh` |
+| **Blocked** | force pushes in any spelling, deleting branches or tags (local or remote), rewriting history, `gh repo delete`, `gh release delete`, `sudo rm`, reading `.env`, keystores, `~/.keys` and `~/.ssh` |
 
 On the laptop the same "ask" and "blocked" lists apply, but the usual permission prompts stay on.
 
@@ -86,7 +86,7 @@ git -C ~/dotfiles pull && ~/dotfiles/install.sh
 3. On the laptop, not in a container:
 
    ```bash
-   ~/Projects/dotfiles/bin/ciq-package zivke/SimpTemp v1.4.2 ~/keys/garmin/developer_key.der
+   ~/Projects/dotfiles/bin/ciq-package zivke/SimpTemp v1.4.2 ~/.keys/garmin/developer_key.der
    ```
 
 4. Upload the resulting `SimpTemp-v1.4.2.iq` to the store.
@@ -101,7 +101,7 @@ checks that the store build compiles: it's signed with a throwaway key, and the 
 3. Sign it on the laptop:
 
    ```bash
-   apksigner sign --ks ~/keys/android/<key file> --out luxtheme.apk luxtheme-unsigned.apk
+   apksigner sign --ks ~/.keys/android/<key file> --out luxtheme.apk luxtheme-unsigned.apk
    apksigner verify --print-certs luxtheme.apk
    ```
 
@@ -135,7 +135,7 @@ GitHub refuses it because of `protect-branches`. In the repository, go to Settin
 
 1. Clone dotfiles into `~/Projects/dotfiles` and run its `install.sh`.
 2. Paste the VS Code settings above.
-3. Restore `~/keys` from the backup.
+3. Restore `~/.keys` from the backup.
 4. Open a Garmin project in its container and do the one-time SDK setup from the `devcontainers` README.
 
 ## What changed in each repository
@@ -185,7 +185,7 @@ Still to confirm (tick off when done):
 
 - [ ] The `ciq` run in `devcontainers` and the `check` run in `luxtheme` are green
 - [ ] `docker logout ghcr.io && docker pull ghcr.io/zivke/ciq-dev:1` works, so the image is public
-- [ ] `~/keys/garmin` and `~/keys/android` contain the keys, and there's a backup off the laptop
+- [ ] `~/.keys/garmin` and `~/.keys/android` contain the keys, and there's a backup off the laptop
 - [ ] `install.sh` has run on the laptop, and the VS Code settings are in place
 - [ ] A rebuilt Garmin container lists `10-rules.json`, `20-container.json` and `30-ciq.json` in
       `/etc/claude-code/managed-settings.d`

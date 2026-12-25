@@ -2,7 +2,7 @@
 # Builds a Garmin store package (.iq) from a release tag, signed with your real developer key.
 #
 #   ciq-package <owner/repo> <tag> <developer_key.der>
-#   ciq-package zivke/SimpTemp v1.4.1 ~/keys/garmin/developer_key.der     -> ./SimpTemp-v1.4.1.iq
+#   ciq-package zivke/SimpTemp v1.4.1 ~/.keys/garmin/developer_key.der     -> ./SimpTemp-v1.4.1.iq
 #
 # Run it on the laptop, never in a dev container. It builds a fresh clone of the tag in a throwaway container that has
 # the key read-only and no network, and that runs only monkeyc, nothing from the repository's Makefile.

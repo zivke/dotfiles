@@ -37,7 +37,7 @@ the container. In one that's already running, use
 
 ## Signing keys
 
-They live in `~/keys/` on the laptop, which Claude can't read with its file tools, and never enter a dev container.
+They live in `~/.keys/` on the laptop, which Claude can't read with its file tools, and never enter a dev container.
 
 ## Related
 
