@@ -13,7 +13,7 @@ copied into every repository.
 | Dev container of the Garmin projects | [zivke/devcontainers](https://github.com/zivke/devcontainers), published as `ghcr.io/zivke/ciq-dev:1` |
 | Starting point for new projects | [zivke/project-template](https://github.com/zivke/project-template) |
 | Shared CI workflow (and the donation links) | [zivke/.github](https://github.com/zivke/.github), file `.github/workflows/make.yml` |
-| Signing keys | `~/.keys/garmin` and `~/.keys/android`, only on the laptop, plus a backup elsewhere |
+| Signing keys | `~/.keys`, only on the laptop, plus a backup elsewhere (see [Signing keys](#signing-keys)) |
 | What is specific to one project | that project's own `CLAUDE.md` |
 
 ### Inside dotfiles
@@ -28,6 +28,23 @@ copied into every repository.
 | `bin/protect-branches` | Makes GitHub refuse force pushes to, and deletion of, default branches |
 | `bin/ciq-package` | Builds a signed Garmin store package on the laptop |
 | `install.sh` | Puts all of this in place |
+
+### Signing keys
+
+| App | Key | Alias |
+|---|---|---|
+| `seedtag` | `~/.keys/seedtag/seedtag-signing.jks` | `seedtag-signing` |
+| `luxtheme`, from 1.4.1 | `~/.keys/luxtheme/luxtheme-signing.jks` | `luxtheme-signing` |
+| All Garmin apps | `~/.keys/garmin/developer_key.der` | none |
+
+`luxtheme` up to 1.4.0 was signed with the key that is now only `seedtag`'s. It got its own on 25 December 2026, so
+anyone updating from 1.4.0 or older has to uninstall it once.
+
+To check that a file is `seedtag`'s key, compare its fingerprint with `tools/release-cert.sha256` in that repository:
+
+```bash
+keytool -list -v -keystore ~/.keys/seedtag/seedtag-signing.jks | sed -n 's/.*SHA256: //p' | tr -d ':' | tr A-F a-f
+```
 
 ## How it reaches Claude
 
@@ -101,7 +118,7 @@ checks that the store build compiles: it's signed with a throwaway key, and the 
 3. Sign it on the laptop:
 
    ```bash
-   apksigner sign --ks ~/.keys/android/<key file> --out luxtheme.apk luxtheme-unsigned.apk
+   apksigner sign --ks ~/.keys/luxtheme/luxtheme-signing.jks --out luxtheme.apk luxtheme-unsigned.apk
    apksigner verify --print-certs luxtheme.apk
    ```
 
@@ -162,6 +179,8 @@ GitHub refuses it because of `protect-branches`. In the repository, go to Settin
 - **"Ask" rather than "block" for local commands such as `git reset --hard`.** They are sometimes exactly what's wanted,
   but uncommitted work they delete can't be recovered. The price: an unattended session stops and waits.
 - **Claude commits by itself but doesn't create tags.** A tag can start a release build.
+- **Each Android app has its own signing key,** so a lost or leaked key affects one app. An app that's already published
+  should keep its key, because Android won't install an update signed with another one.
 - **Signing keys stay out of containers.** Claude works there without prompts and with internet access, so a script
   could read a key in spite of the rules.
 
@@ -185,7 +204,8 @@ Still to confirm (tick off when done):
 
 - [ ] The `ciq` run in `devcontainers` and the `check` run in `luxtheme` are green
 - [ ] `docker logout ghcr.io && docker pull ghcr.io/zivke/ciq-dev:1` works, so the image is public
-- [ ] `~/.keys/garmin` and `~/.keys/android` contain the keys, and there's a backup off the laptop
+- [ ] The three key files listed under [Signing keys](#signing-keys) exist, `seedtag`'s has the right fingerprint, and
+      there's a backup off the laptop
 - [ ] `install.sh` has run on the laptop, and the VS Code settings are in place
 - [ ] A rebuilt Garmin container lists `10-rules.json`, `20-container.json` and `30-ciq.json` in
       `/etc/claude-code/managed-settings.d`
