@@ -23,11 +23,21 @@ copied into every repository.
 | `CLAUDE.md` | Rules for every project: communication, code, git, releases |
 | `claude/10-rules.json` | What Claude must never do, and what it must ask about |
 | `claude/20-container.json` | Turns off permission prompts; installed only in dev containers |
-| `claude/skills/` | Skills for every project, such as `/expert-board` |
+| `claude/skills/` | Skills for every project (see [Skills](#skills)) |
 | `claude/statusline.sh` | The status line |
 | `bin/protect-branches` | Makes GitHub refuse force pushes to, and deletion of, default branches |
 | `bin/ciq-package` | Builds a signed Garmin store package on the laptop |
 | `install.sh` | Puts all of this in place |
+
+### Skills
+
+| Skill | What it does |
+|---|---|
+| `/new-project` | Asks the questions first, then sets up a project from the template |
+| `/fix-bug` | Reproduce, find the cause, failing test, fix, look for the same mistake elsewhere |
+| `/self-review` | Checks finished work before zivke sees it, with a fresh reviewer for big changes |
+| `/release` | Checks libraries, picks the version, updates the changelog, commits, creates an annotated tag; pushes nothing |
+| `/expert-board` | Big review of a whole project by several experts |
 
 ### Signing keys
 
@@ -98,8 +108,8 @@ git -C ~/dotfiles pull && ~/dotfiles/install.sh
 
 ### Release a Garmin app
 
-1. Ask Claude for the release: version, changelog, commit.
-2. Create and push the tag, for example `v1.4.2`.
+1. Run `/release` in Claude. It makes the release commit and a local annotated tag.
+2. Push both: `git push`, then for example `git push origin v1.4.2`.
 3. On the laptop, not in a container:
 
    ```bash
@@ -113,7 +123,7 @@ checks that the store build compiles: it's signed with a throwaway key, and the 
 
 ### Release luxtheme
 
-1. Ask Claude for the release, then create and push the tag.
+1. Run `/release` in Claude, then push the commit and the tag, as above.
 2. Download `luxtheme-unsigned.apk` from the tag's `check` run on GitHub (under Artifacts).
 3. Sign it on the laptop:
 
@@ -127,9 +137,12 @@ one. Enable the switch in only one of them.
 
 ### Start a new project
 
+Run `/new-project` in Claude and answer the questions. By hand:
+
 1. On GitHub, open `project-template` and choose *Use this template*.
 2. Replace `PROJECT` everywhere (`git grep -l PROJECT` finds it) and add a `LICENSE`.
-3. Add the toolchain to `.devcontainer/Dockerfile`. For a Garmin app, delete that file and make `devcontainer.json`:
+3. Add the toolchain to `.devcontainer/Dockerfile`, and a formatter, a linter and a first test to `make check`. For a
+   Garmin app, delete that file and make `devcontainer.json`:
 
    ```json
    { "name": "myapp", "image": "ghcr.io/zivke/ciq-dev:1" }
@@ -178,7 +191,11 @@ GitHub refuses it because of `protect-branches`. In the repository, go to Settin
   secret counts as leaked.
 - **"Ask" rather than "block" for local commands such as `git reset --hard`.** They are sometimes exactly what's wanted,
   but uncommitted work they delete can't be recovered. The price: an unattended session stops and waits.
-- **Claude commits by itself but doesn't create tags.** A tag can start a release build.
+- **Claude creates release tags, but only zivke pushes them.** A pushed tag can start a release build. All tags are
+  annotated, because those store who made them, when and why. `seedtag` and `seedcoy` have their own signed-tag script.
+- **The rules in `CLAUDE.md` come from an interview on 26 December 2026.** The biggest annoyances were Claude doing more
+  than asked and guessing instead of asking, so those rules come first. Procedures went into skills, which are loaded
+  only when needed.
 - **Each Android app has its own signing key,** so a lost or leaked key affects one app. An app that's already published
   should keep its key, because Android won't install an update signed with another one.
 - **Signing keys stay out of containers.** Claude works there without prompts and with internet access, so a script
@@ -188,6 +205,7 @@ GitHub refuses it because of `protect-branches`. In the repository, go to Settin
 
 - The rules match the text of a command. `bash -c '…'` or a script gets around them. For the default branch,
   `protect-branches` covers that gap.
+- Only `CLAUDE.md` tells Claude not to push tags; no rule in `10-rules.json` blocks it.
 - `protect-branches` skips private, forked and archived repositories and the `sabljaton` organization, and protects only
   the default branch. In `seedtag`, `develop` isn't protected.
 - A "blocked" rule in any project wins over dotfiles. That's why `seedtag` still can't push.

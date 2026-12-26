@@ -8,7 +8,7 @@ folder without spaces in its path works. Run `./install.sh`, and again after eac
 | `CLAUDE.md` | Instructions for every project |
 | `claude/10-rules.json` | What Claude must never do, and what it must ask about; applies everywhere |
 | `claude/20-container.json` | No permission prompts; installed only inside dev containers |
-| `claude/skills/` | Skills available in every project, such as `/expert-board` |
+| `claude/skills/` | Skills available in every project: `/new-project`, `/fix-bug`, `/self-review`, `/release`, `/expert-board` |
 | `claude/statusline.sh` | The status line |
 | `bin/protect-branches` | Makes GitHub refuse force pushes to, and deletion of, each repository's default branch |
 | `bin/ciq-package` | Builds a signed Garmin store package on the laptop, where the key is |
