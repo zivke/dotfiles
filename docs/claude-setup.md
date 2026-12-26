@@ -225,7 +225,7 @@ Still to confirm (tick off when done):
 - [x] The `ciq` run in `devcontainers` and the `check` run in `luxtheme` are green
 - [x] `docker logout ghcr.io && docker pull ghcr.io/zivke/ciq-dev:1` works, so the image is public
 - [x] The three key files listed under [Signing keys](#signing-keys) exist, and there's a backup off the laptop
-- [ ] `seedtag`'s key has the right fingerprint (the command is under [Signing keys](#signing-keys))
+- [x] `seedtag`'s key has the right fingerprint (the command is under [Signing keys](#signing-keys))
 - [x] `install.sh` has run on the laptop, and the VS Code settings are in place
 - [x] A rebuilt Garmin container lists `10-rules.json`, `20-container.json` and `30-ciq.json` in
       `/etc/claude-code/managed-settings.d`
@@ -237,8 +237,9 @@ Still to confirm (tick off when done):
 
 ## Undoing it
 
-- **One repository:** find its commits from 22–24 December with `git log` and `git revert` them. For the old signing
-  setup, the old Docker volumes must still exist.
+- **One repository:** find its commits from 22–24 December with `git log` and `git revert` them. That doesn't bring
+  back the old signing setup: its Docker volumes are deleted. The keys are in `~/.keys` (see
+  [Signing keys](#signing-keys)).
 - **The rules on the laptop:** `sudo rm -r /etc/claude-code/managed-settings.d`, and remove the `dotfiles` line from
   `~/.claude/CLAUDE.md`.
 - **The rules in containers:** remove the `dotfiles.*` settings from VS Code and rebuild. The `CLAUDE.md` import and
