@@ -66,6 +66,17 @@
       "Read(~/.ssh/**)"
     ],
     "ask": [
+      "Bash(git push *--tag*)",
+      "Bash(git push *--follow*)",
+      "Bash(git push * tag *)",
+      "Bash(git push *tags/*)",
+      "Bash(git push * v*)",
+      "Bash(git -* push *--tag*)",
+      "Bash(git -* push *--follow*)",
+      "Bash(git -* push * tag *)",
+      "Bash(git -* push *tags/*)",
+      "Bash(git -* push * v*)",
+      "Bash(gh release create *)",
       "Bash(git reset --hard *)",
       "Bash(git reset * --hard)",
       "Bash(git reset * --hard *)",

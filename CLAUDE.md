@@ -87,8 +87,8 @@ fresh reviewer.
   most. Add a body only for the why.
 - Small changes go on the current branch, features and bigger changes on a new one. When such a branch is done, show
   the summary and how to try it, and merge only after the OK. Don't create worktrees.
-- Tags are always annotated (`git tag -a`), never lightweight. Create one only as part of a release, and never push it:
-  zivke does, because a pushed tag can start a release build.
+- Tags are always annotated (`git tag -a`), never lightweight. Create one only as part of a release. Always ask before
+  pushing a tag, every time: it can start a release build.
 - Use the git identity that's configured; don't set or change it. In docs and copyright lines the name is "zivke".
 
 ## Docs and releases

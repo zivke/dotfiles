@@ -1,14 +1,13 @@
 ---
 name: release
-description: Prepare a release of the current project - check libraries, run all checks, choose the version, update the changelog, commit, create a local annotated tag. Use only when zivke asks for a release.
+description: Prepare a release of the current project - check libraries, run all checks, choose the version, update the changelog, commit, create an annotated tag, and ask before pushing it. Use only when zivke asks for a release.
 argument-hint: "[version, e.g. 1.5.0]"
 ---
 
 # Release
 
-Everything here stays local. Pushing the tag starts the real release, and only zivke does that. In a cloud session the
-tag would be lost with the machine: stop there and say that the release has to be made on the laptop or in a dev
-container.
+Everything here stays local until the last step. Pushing the tag starts the real release, so always ask first. In a
+cloud session, stop and say that the release has to be made on the laptop or in a dev container.
 
 If the project has its own procedure (`RELEASING.md`, a release script, a rule in its CLAUDE.md), follow that one
 instead, including who creates the tag. Use the steps below only for what it leaves open.
@@ -68,10 +67,11 @@ local tag is blocked for Claude, so zivke does it (`git tag -d vX.Y.Z`).
 
 ## 6. Hand over
 
-Push neither the commit nor the tag. End with:
+Push nothing yet. End with:
 
 - the version, and the changelog section
 - what was checked, and what still needs a real device
-- the commands to publish: `git push`, then `git push origin vX.Y.Z`
+- the commands to publish: `git push`, then `git push origin vX.Y.Z`, and the question whether to run them now. Run
+  them only after a clear yes. Where the project blocks pushing, zivke runs them.
 - what comes after that on the laptop, such as signing, uploading to a store and the GitHub release text (see
   `docs/claude-setup.md` in zivke/dotfiles)

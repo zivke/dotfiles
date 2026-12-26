@@ -36,7 +36,7 @@ copied into every repository.
 | `/new-project` | Asks the questions first, then sets up a project from the template |
 | `/fix-bug` | Reproduce, find the cause, failing test, fix, look for the same mistake elsewhere |
 | `/self-review` | Checks finished work before zivke sees it, with a fresh reviewer for big changes |
-| `/release` | Checks libraries, picks the version, updates the changelog, commits, creates an annotated tag; pushes nothing |
+| `/release` | Checks libraries, picks the version, updates the changelog, commits, creates an annotated tag; asks before pushing |
 | `/expert-board` | Big review of a whole project by several experts |
 
 ### Signing keys
@@ -85,7 +85,7 @@ keytool -list -v -keystore ~/.keys/seedtag/seedtag-signing.jks | sed -n 's/.*SHA
 | | Commands |
 |---|---|
 | **Runs without asking** (in containers) | everything not listed below, including commits and normal pushes |
-| **Must ask first** | `git reset --hard`, `git clean`, `git restore`, `git checkout -- file`, `git stash drop`, `git rebase`, deleting Docker volumes |
+| **Must ask first** | pushing tags, `git reset --hard`, `git clean`, `git restore`, `git checkout -- file`, `git stash drop`, `git rebase`, deleting Docker volumes |
 | **Blocked** | force pushes in any spelling, deleting branches or tags (local or remote), rewriting history, `gh repo delete`, `gh release delete`, `sudo rm`, reading `.env`, keystores, `~/.keys` and `~/.ssh` |
 
 On the laptop the same "ask" and "blocked" lists apply, but the usual permission prompts stay on.
@@ -108,8 +108,8 @@ git -C ~/dotfiles pull && ~/dotfiles/install.sh
 
 ### Release a Garmin app
 
-1. Run `/release` in Claude. It makes the release commit and a local annotated tag.
-2. Push both: `git push`, then for example `git push origin v1.4.2`.
+1. Run `/release` in Claude. It makes the release commit and a local annotated tag, then asks whether to push them.
+2. Answer yes, or push by hand: `git push`, then for example `git push origin v1.4.2`.
 3. On the laptop, not in a container:
 
    ```bash
@@ -191,8 +191,9 @@ GitHub refuses it because of `protect-branches`. In the repository, go to Settin
   secret counts as leaked.
 - **"Ask" rather than "block" for local commands such as `git reset --hard`.** They are sometimes exactly what's wanted,
   but uncommitted work they delete can't be recovered. The price: an unattended session stops and waits.
-- **Claude creates release tags, but only zivke pushes them.** A pushed tag can start a release build. All tags are
-  annotated, because those store who made them, when and why. `seedtag` and `seedcoy` have their own signed-tag script.
+- **Claude creates release tags, but always asks before pushing one.** A pushed tag can start a release build. All tags
+  are annotated, because those store who made them, when and why. `seedtag` and `seedcoy` have their own signed-tag
+  script.
 - **The rules in `CLAUDE.md` come from an interview on 26 December 2026.** The biggest annoyances were Claude doing more
   than asked and guessing instead of asking, so those rules come first. Procedures went into skills, which are loaded
   only when needed.
@@ -205,7 +206,8 @@ GitHub refuses it because of `protect-branches`. In the repository, go to Settin
 
 - The rules match the text of a command. `bash -c '…'` or a script gets around them. For the default branch,
   `protect-branches` covers that gap.
-- Only `CLAUDE.md` tells Claude not to push tags; no rule in `10-rules.json` blocks it.
+- The "ask" rules for tags recognize `--tags`, `--follow-tags`, `tags/...`, names that start with `v`, and
+  `gh release create`, which makes a tag on GitHub. For a tag with another name, only `CLAUDE.md` says to ask.
 - `protect-branches` skips private, forked and archived repositories and the `sabljaton` organization, and protects only
   the default branch. In `seedtag`, `develop` isn't protected.
 - A "blocked" rule in any project wins over dotfiles. That's why `seedtag` still can't push.
