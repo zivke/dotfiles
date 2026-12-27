@@ -39,6 +39,9 @@ Where a project's own CLAUDE.md says something different, the project wins.
   one stays readable.
 - Every project should have its language's standard formatter and linter in its checks. Where they're missing, propose
   them once and note the answer in the project's CLAUDE.md. The first formatting of old code is a commit of its own.
+- Keep the output of builds, tests and linters free of warnings, so that the important ones stand out. Fix the cause of
+  each warning, also of one that was already there, in a commit of its own. Where that isn't possible, silence only that
+  one warning, with a comment saying why, and mention it in the summary.
 
 ## Bugs and tests
 
